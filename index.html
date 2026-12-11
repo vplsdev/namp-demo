@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind ABX: Magmora vs its .namp capture</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#eee);--panel:light-dark(#e6e6e2,#262624);--line:light-dark(#c9c9c4,#3a3a37);--mute:light-dark(#5c5c58,#a3a39d);--hot:#ffe600;--hotink:#111;--ok:light-dark(#1d6b3a,#5fd08a);--bad:light-dark(#b3261e,#ff7b70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:20px;margin:0 0 12px}
+p{margin:0 0 10px;max-width:68ch}.mute{color:var(--mute)}
+.tabs{display:grid;gap:12px;margin:22px 0 18px}.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grp>span{width:100%;font-size:13px;color:var(--mute)}
+.tab{font:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab small{display:block;font-size:13px;opacity:.75}
+.box{background:var(--panel);border-radius:10px;padding:clamp(16px,3vw,32px);display:grid;gap:22px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.key{font:700 clamp(26px,5vw,44px)/1 system-ui,-apple-system,sans-serif;min-height:96px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;gap:4px;padding:10px}
+.key span{font:500 13px/1.2 system-ui,-apple-system,sans-serif;color:var(--mute)}
+.key.on{background:var(--hot);color:var(--hotink);border-color:var(--hot)}.key.on span{color:#333}
+.key:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.meter{height:14px;background:var(--bg);border-radius:7px;overflow:hidden;cursor:pointer;border:1px solid var(--line)}
+.meter i{display:block;height:100%;width:0;background:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+.tally{display:flex;flex-wrap:wrap;gap:6px}
+.tally b{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:500}
+.tally b.cur{border:2px solid var(--ink)}.tally b.y{background:var(--ok);color:var(--bg);border-color:var(--ok)}.tally b.n{background:var(--bad);color:var(--bg);border-color:var(--bad)}.tally b.d{background:var(--ink);color:var(--bg)}
+.verdict{font-size:clamp(20px,3vw,28px);font-weight:700;line-height:1.2}
+table{border-collapse:collapse;width:100%;margin-top:8px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap}
+.status{min-height:1.5em}
+@media(max-width:600px){.key{min-height:80px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band">
+  <h1>Can you hear Magmora from its .namp capture?</h1>
+  <p class="mute">NAM's standard 16-second guitar DI through Magmora's Rhythm channel (A) and through one parametric .namp capture of it with all nine Rhythm controls (B), at four settings, one of them the worst measured. Each trial hides A or B behind X; switch freely, playback keeps its position. Ten trials per setting. Headphones or monitors, not laptop speakers.</p>
+
+  <div class="tabs" id="tabs" role="tablist"></div>
+
+  <div class="box">
+    <div class="keys">
+      <button class="key" data-k="A">A<span>Magmora</span></button>
+      <button class="key" data-k="B">B<span>.namp</span></button>
+      <button class="key" data-k="X">X<span id="xlabel">trial 1 of 10</span></button>
+    </div>
+    <div class="meter" id="meter" title="Click to jump"><i id="pos"></i></div>
+    <div class="row">
+      <button class="btn ghost" id="stop">Stop</button>
+      <label class="chk"><input type="checkbox" id="loop" checked> Loop</label>
+      <span class="mute status" id="status">Press A, B or X to start. Keys: A, B, X, space to stop.</span>
+    </div>
+    <div class="row">
+      <button class="btn" id="gA">X is A</button>
+      <button class="btn" id="gB">X is B</button>
+      <button class="btn ghost" id="reset">Restart this setting</button>
+    </div>
+    <div class="tally" id="tally"></div>
+    <div id="result"></div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>All settings</h2>
+  <table class="stack">
+    <thead><tr><th>Setting</th><th>Note</th><th class="n">Correct</th><th class="n">Chance of guessing that well</th><th>Verdict</th></tr></thead>
+    <tbody id="sum"></tbody>
+  </table>
+  <div class="row" style="margin-top:16px">
+    <button class="btn" id="copy">Copy results</button>
+    <span class="mute" id="copied"></span>
+  </div>
+  <p class="mute" style="margin-top:14px">Null of each clip above (residual energy relative to Magmora, lower is closer): defaults -30.5 dB, Pre 2 -31.0 dB, Crunch with Pre 8 -26.2 dB, Crunch and Bright with Pre 10 -19.5 dB. Both sides go through Magmora's own cabinet section. A and B share one gain change to avoid clipping; level differences are under 0.15 dB.</p>
+</div>
+
+<div class="band">
+  <h2>Every control at its extremes</h2>
+  <p class="mute">Same DI, amp only (no cabinet), every other control at its default. Null as above; level is the .namp's loudness relative to Magmora.</p>
+  <table class="stack">
+    <thead><tr><th>Setting</th><th class="n">Null</th><th class="n">Level</th></tr></thead>
+    <tbody><tr><td>Defaults</td><td class="n">-30.2 dB</td><td class="n">+0.05 dB</td></tr><tr><td>Pre min</td><td class="n">-4.5 dB</td><td class="n">-2.25 dB</td></tr><tr><td>Pre max</td><td class="n">-20.7 dB</td><td class="n">-0.06 dB</td></tr><tr><td>Low min</td><td class="n">-28.6 dB</td><td class="n">-0.26 dB</td></tr><tr><td>Low max</td><td class="n">-28.6 dB</td><td class="n">+0.12 dB</td></tr><tr><td>Mid min</td><td class="n">-28.4 dB</td><td class="n">+0.12 dB</td></tr><tr><td>Mid max</td><td class="n">-27.1 dB</td><td class="n">+0.20 dB</td></tr><tr><td>High min</td><td class="n">-29.7 dB</td><td class="n">-0.02 dB</td></tr><tr><td>High max</td><td class="n">-32.6 dB</td><td class="n">-0.03 dB</td></tr><tr><td>Presence min</td><td class="n">-29.0 dB</td><td class="n">+0.11 dB</td></tr><tr><td>Presence max</td><td class="n">-15.5 dB</td><td class="n">-0.52 dB</td></tr><tr><td>Resonance min</td><td class="n">-33.0 dB</td><td class="n">+0.03 dB</td></tr><tr><td>Resonance max</td><td class="n">-27.5 dB</td><td class="n">-0.02 dB</td></tr><tr><td>Post max</td><td class="n">-23.1 dB</td><td class="n">-0.17 dB</td></tr><tr><td>Bright on</td><td class="n">-29.2 dB</td><td class="n">+0.12 dB</td></tr><tr><td>Crunch on</td><td class="n">-26.5 dB</td><td class="n">-0.03 dB</td></tr><tr><td>Crunch on, Pre max</td><td class="n">-18.4 dB</td><td class="n">+0.08 dB</td></tr><tr><td>Crunch on, Bright on, Pre max</td><td class="n">-15.1 dB</td><td class="n">-0.13 dB</td></tr></tbody>
+  </table>
+  <p class="mute" style="margin-top:14px">Pre at 0 is the weakest point: Magmora's output falls about 15 dB over the first 5% of the knob and is nearly silent at 0. Over 66 random settings held out from training, the median null is −23.5 dB.</p>
+  <p style="margin-top:14px">Model: <a href="models/magmora-rhythm.namp">magmora-rhythm.namp</a> (Magmora Rhythm channel, 9 controls). Reproduce these numbers and clips: <a href="scripts/magmora_ab.py">magmora_ab.py</a>. Format and reference implementation: <a href="https://github.com/vplsdev/namp">vplsdev/namp</a>. Player: <a href="https://github.com/vplsdev/namp-player">vplsdev/namp-player</a>. Amp: <a href="https://github.com/vplsdev/magmora">Magmora</a> (MIT). DI: from <a href="https://github.com/sdatkinson/NeuralAmpModelerPlugin">NeuralAmpModelerPlugin</a> (MIT).</p>
+
+</div>
+
+<script>
+{
+const N = 10;
+const SETS = [
+  {id: "defaults", name: "Defaults", note: "every control at its default"},
+  {id: "low-gain", name: "Pre 2", note: "low gain"},
+  {id: "crunch-pre08", name: "Crunch, Pre 8", note: "typical high gain"},
+  {id: "worst", name: "Crunch + Bright, Pre 10", note: "worst setting measured"}
+];
+const label = s => s.name;
+const KEY = "abx-magmora-rhythm-v1";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const fresh = () => ({xs: Array.from({length: N}, () => Math.random() < 0.5 ? "A" : "B"), guesses: []});
+for (const s of SETS) if (!store[s.id]) store[s.id] = fresh();
+for (const k of Object.keys(store)) if (!SETS.some(s => s.id === k)) delete store[k];
+save();
+
+let cur = SETS[0].id, ctx = null, bufs = {}, src = null, playing = null, t0 = 0, off = 0;
+const $ = id => document.getElementById(id);
+
+function binomTail(k, n) { let p = 0; for (let i = k; i <= n; i++) { let c = 1; for (let j = 0; j < i; j++) c = c * (n - j) / (j + 1); p += c; } return p / 2 ** n; }
+function verdictOf(st) {
+  const done = st.guesses.length, ok = st.guesses.filter((g, i) => g === st.xs[i]).length;
+  if (done < N) return {done, ok, p: null, text: done ? "in progress" : "not started"};
+  const p = binomTail(ok, N);
+  return {done, ok, p, text: p < 0.05 ? "audible difference" : "could not tell apart"};
+}
+
+async function load(id) {
+  if (bufs[id]) return bufs[id];
+  $("status").textContent = "Loading audio…";
+  const get = async w => { const r = await fetch(`audio/${id}-${w}.flac`); return ctx.decodeAudioData(await r.arrayBuffer()); };
+  const [a, b] = await Promise.all([get("A"), get("B")]);
+  bufs[id] = {A: a, B: b};
+  $("status").textContent = "Ready.";
+  return bufs[id];
+}
+function position() {
+  if (!playing) return off;
+  const d = bufs[cur].A.duration, p = off + ctx.currentTime - t0;
+  return $("loop").checked ? p % d : Math.min(p, d);
+}
+function stop(keep = true) {
+  if (src) { off = keep ? position() : 0; src.onended = null; try { src.stop(); } catch (e) {} src = null; }
+  playing = null; mark();
+}
+async function play(k) {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.resume();
+    const b = await load(cur), st = store[cur];
+    const which = k === "X" ? st.xs[Math.min(st.guesses.length, N - 1)] : k;
+    const at = position(); if (src) { src.onended = null; try { src.stop(); } catch (e) {} }
+    src = ctx.createBufferSource(); src.buffer = b[which]; src.loop = $("loop").checked;
+    src.connect(ctx.destination); off = at >= b[which].duration ? 0 : at; t0 = ctx.currentTime; src.start(0, off);
+    src.onended = () => { src = null; playing = null; off = 0; mark(); };
+    playing = k; mark();
+  } catch (e) { $("status").textContent = "Audio could not start: " + e.message; }
+}
+function mark() { for (const el of document.querySelectorAll(".key")) el.classList.toggle("on", el.dataset.k === playing); }
+function tick() { if (bufs[cur]) $("pos").style.width = (100 * position() / bufs[cur].A.duration) + "%"; requestAnimationFrame(tick); }
+
+function guess(g) {
+  const st = store[cur]; if (st.guesses.length >= N) return;
+  st.guesses.push(g); save(); render();
+  if (playing === "X") play("X");
+}
+function render() {
+  const tab = s => { const v = verdictOf(store[s.id]);
+    return `<button class="tab" role="tab" data-id="${s.id}" aria-selected="${s.id === cur}">${s.name}<small>${v.done}/${N} · ${v.text}</small></button>`; };
+  $("tabs").innerHTML = `<div class="grp">${SETS.map(tab).join("")}</div>`;
+  const st = store[cur], v = verdictOf(st), finished = v.done >= N;
+  $("xlabel").textContent = finished ? "all trials done" : `trial ${v.done + 1} of ${N}`;
+  $("gA").disabled = $("gB").disabled = finished;
+  $("tally").innerHTML = st.xs.map((x, i) => {
+    if (i < st.guesses.length) return finished ? `<b class="${st.guesses[i] === x ? "y" : "n"}" title="X was ${x}">${x}</b>` : `<b class="d">${i + 1}</b>`;
+    return `<b class="${i === st.guesses.length ? "cur" : ""}">${i + 1}</b>`; }).join("");
+  $("result").innerHTML = finished
+    ? `<div class="verdict">${v.ok} of ${N} correct: ${v.text}.</div><p class="mute">Chance of scoring ${v.ok} or more by pure guessing: ${(v.p * 100).toFixed(1)}%. Under 5% means you can hear it.</p>`
+    : `<p class="mute">Answers stay hidden until all ${N} trials of this setting are done.</p>`;
+  $("sum").innerHTML = SETS.map(s => { const w = verdictOf(store[s.id]);
+    return `<tr><td>${label(s)}</td><td>${s.note}</td><td class="n">${w.done >= N ? w.ok + " / " + N : "–"}</td><td class="n">${w.p == null ? "–" : (w.p * 100).toFixed(1) + "%"}</td><td>${w.text}</td></tr>`; }).join("");
+}
+
+$("tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (!t) return; stop(false); cur = t.dataset.id; off = 0; render(); });
+for (const el of document.querySelectorAll(".key")) el.addEventListener("click", () => play(el.dataset.k));
+$("stop").addEventListener("click", () => stop(true));
+$("gA").addEventListener("click", () => guess("A"));
+$("gB").addEventListener("click", () => guess("B"));
+$("reset").addEventListener("click", () => { stop(false); store[cur] = fresh(); save(); render(); });
+$("meter").addEventListener("click", e => { if (!bufs[cur]) return; const r = e.currentTarget.getBoundingClientRect();
+  const k = playing; stop(false); off = (e.clientX - r.left) / r.width * bufs[cur].A.duration; if (k) play(k); else $("pos").style.width = (100 * off / bufs[cur].A.duration) + "%"; });
+$("loop").addEventListener("change", () => { if (src) src.loop = $("loop").checked; });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea")) return;
+  const k = e.key.toUpperCase();
+  if (k === "A" || k === "B" || k === "X") { e.preventDefault(); play(k); }
+  else if (e.key === " ") { e.preventDefault(); playing ? stop(true) : null; }
+});
+$("copy").addEventListener("click", async () => {
+  const lines = SETS.map(s => { const w = verdictOf(store[s.id]); return `${label(s)}: ${w.done >= N ? w.ok + "/" + N + " (" + (w.p * 100).toFixed(1) + "%) " : ""}${w.text}`; });
+  try { await navigator.clipboard.writeText("ABX Magmora Rhythm\n" + lines.join("\n")); $("copied").textContent = "Copied."; }
+  catch (e) { $("copied").textContent = lines.join(" · "); }
+});
+render(); tick();
+}
+</script>
+</body>
+</html>

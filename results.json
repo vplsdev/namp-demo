@@ -1,0 +1,166 @@
+{
+ "extremes_amp_only": [
+  {
+   "setting": {},
+   "null_db": -30.2,
+   "level_db": 0.05
+  },
+  {
+   "setting": {
+    "pre_rhythm": 0.0
+   },
+   "null_db": -4.5,
+   "level_db": -2.25
+  },
+  {
+   "setting": {
+    "pre_rhythm": 1.0
+   },
+   "null_db": -20.7,
+   "level_db": -0.06
+  },
+  {
+   "setting": {
+    "low": 0.0
+   },
+   "null_db": -28.6,
+   "level_db": -0.26
+  },
+  {
+   "setting": {
+    "low": 1.0
+   },
+   "null_db": -28.6,
+   "level_db": 0.12
+  },
+  {
+   "setting": {
+    "mid": 0.0
+   },
+   "null_db": -28.4,
+   "level_db": 0.12
+  },
+  {
+   "setting": {
+    "mid": 1.0
+   },
+   "null_db": -27.1,
+   "level_db": 0.2
+  },
+  {
+   "setting": {
+    "high": 0.0
+   },
+   "null_db": -29.7,
+   "level_db": -0.02
+  },
+  {
+   "setting": {
+    "high": 1.0
+   },
+   "null_db": -32.6,
+   "level_db": -0.03
+  },
+  {
+   "setting": {
+    "presence": 0.0
+   },
+   "null_db": -29.0,
+   "level_db": 0.11
+  },
+  {
+   "setting": {
+    "presence": 1.0
+   },
+   "null_db": -15.5,
+   "level_db": -0.52
+  },
+  {
+   "setting": {
+    "resonance": 0.0
+   },
+   "null_db": -33.0,
+   "level_db": 0.03
+  },
+  {
+   "setting": {
+    "resonance": 1.0
+   },
+   "null_db": -27.5,
+   "level_db": -0.02
+  },
+  {
+   "setting": {
+    "post_rhythm": 1.0
+   },
+   "null_db": -23.1,
+   "level_db": -0.17
+  },
+  {
+   "setting": {
+    "bright": 1.0
+   },
+   "null_db": -29.2,
+   "level_db": 0.12
+  },
+  {
+   "setting": {
+    "crunch": 1.0
+   },
+   "null_db": -26.5,
+   "level_db": -0.03
+  },
+  {
+   "setting": {
+    "crunch": 1.0,
+    "pre_rhythm": 1.0
+   },
+   "null_db": -18.4,
+   "level_db": 0.08
+  },
+  {
+   "setting": {
+    "crunch": 1.0,
+    "bright": 1.0,
+    "pre_rhythm": 1.0
+   },
+   "null_db": -15.1,
+   "level_db": -0.13
+  }
+ ],
+ "clips_with_cab": [
+  {
+   "id": "defaults",
+   "setting": {},
+   "null_db": -30.5,
+   "level_db": 0.04
+  },
+  {
+   "id": "low-gain",
+   "setting": {
+    "pre_rhythm": 0.2
+   },
+   "null_db": -31.0,
+   "level_db": 0.13
+  },
+  {
+   "id": "crunch-pre08",
+   "setting": {
+    "crunch": 1.0,
+    "pre_rhythm": 0.8
+   },
+   "null_db": -26.2,
+   "level_db": -0.0
+  },
+  {
+   "id": "worst",
+   "setting": {
+    "crunch": 1.0,
+    "bright": 1.0,
+    "pre_rhythm": 1.0
+   },
+   "null_db": -19.5,
+   "level_db": -0.1
+  }
+ ]
+}
